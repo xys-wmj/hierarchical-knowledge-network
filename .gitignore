@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build/editor and OS noise
+.DS_Store
+*.log
+
+# Local Obsidian vault/UI state
+.obsidian/
+experiment/
+
+# Test/temporary screenshot or debug output
+*.png

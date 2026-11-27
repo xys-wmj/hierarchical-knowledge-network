@@ -1,0 +1,25 @@
+{
+  "name": "hierarchical-knowledge-network",
+  "version": "0.1.0",
+  "description": "Turn the Obsidian graph into a directed, three-layer knowledge network.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "npm run typecheck && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "obsidian",
+    "graph",
+    "knowledge"
+  ],
+  "author": "xys",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "0.24.0",
+    "obsidian": "1.8.7",
+    "typescript": "5.6.3"
+  }
+}
