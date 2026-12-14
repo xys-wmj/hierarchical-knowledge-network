@@ -1,159 +1,182 @@
 # Hierarchical Knowledge Network
 
-Hierarchical Knowledge Network（HKN）把 Obsidian 自带的关系图谱升级为一个**有方向、分三层、可按连通网络筛选**的知识网络，并为中层和下层笔记自动建立 `remember/`、`subconscious/` 存档副本。
+**English** | [简体中文](README.zh-CN.md)
 
-插件接管现有的 **Graph view**：打开 Obsidian 原来的关系图谱即可，不需要新增一种视图。
+<p align="center">
+  <img src="assets/banner.svg" alt="Hierarchical Knowledge Network" width="100%">
+</p>
 
----
+[![GitHub release](https://img.shields.io/github/v/release/xys-wmj/hierarchical-knowledge-network?label=release)](https://github.com/xys-wmj/hierarchical-knowledge-network/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/xys-wmj/hierarchical-knowledge-network/ci.yml?branch=main&label=CI)](https://github.com/xys-wmj/hierarchical-knowledge-network/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## 功能一览
+Hierarchical Knowledge Network (HKN) upgrades Obsidian's built-in graph view into a knowledge network that is **directed, split into three layers, and filterable by connected network**, and automatically creates `remember/` and `subconscious/` archive copies for middle- and lower-layer notes.
 
-- **有向箭头**：A 的正文里有 `[[B]]`，图中箭头从 A 指向 B；互为链接的两条边会轻微弯曲，避免重叠。
-- **拖动建链**：在任意层的光点上右键长按，沿箭头拖到另一篇笔记后松开，就会在源笔记开头插入指向目标的新链接；支持 `Ctrl+Z` / `Ctrl+Y` 撤销和重做。
-- **三层自动布局**：白色上层、浅灰中层、深蓝黑下层；蓝线分隔上/中，紫红线分隔中/下。分界线是缓慢起伏的曲线，笔记光点也带有确定性错位，避免箭头挤成一团。
-- **无边界自由拖拽**：画布没有写死的世界边缘，光点可以水平、垂直移动到任意位置，也可以穿过不同知识网络原有的区间；只有跨过曲线分隔线并松开时才改层。绝对 X + 层带内相对 Y 的位置会持久保存。拖动分隔线可以改变三层高度。
-- **框选与多选**：`Ctrl/Cmd+点击`光点可逐个加选/取消；在空白处 `Ctrl/Cmd+左键`拉框（加入现有选择）或长按右键拉框（替换选择）可圈选多个光点；拖动任一选中的光点时，所有选中光点会整体移动，松手后按多数光点所在层统一写入该层。
-- **原生式搜索**：图谱左上角的搜索框支持名称、路径、标签、别名和正文，并支持引号短语、否定词以及 `file:` / `path:` / `tag:` / `content:` / `#tag` 等前缀。
-- **书架式网络筛选**：按链接总数从多到少列出仓库中全部互不连通的知识网络；可改名、可多选显示。
-- **方向感布局**：同一层内链接源头偏下、被链接方偏上，并做轻量的光点分离，保留灵动感而不是机械网格。初次自动摆放会把不同知识网络大致分开，横向区间宽度按网络大小动态估计；这种分区只影响初始化，不绘制网络分隔线，也不限制之后的拖动。
-- **实时屏蔽层级**：可只看中层及以上，或只看上层；筛选后重新计算连通性，用 `A1-`、`B2-` 等前缀命名新拆分出的网络。
-- **链接与反链联动**：指向下层的链接在正文中变成普通文字颜色；下层来源不会出现在上层/中层笔记的反链面板。
-- **安全存档**：中层复制到 `remember/`，下层复制到 `subconscious/`，自动保留原始目录结构；默认只“屏蔽”，不删除、不同步。
-- **隐藏的逐笔记选项**：每篇笔记自动获得一段 HTML 注释元数据。Live Preview / 阅读模式中隐藏，切到源码模式即可编辑；关闭笔记后立即生效，包括移动存储位置。
-- **文件管理器自动修复**：把笔记或整个文件夹拖进/拖出存档目录、拖动生成的副本、重命名存档根目录等“非法操作”都会被归一化，不会留下重复或错层的副本。
+The plugin takes over the existing **Graph view**: just open Obsidian's original graph view—no new view is needed.
 
 ---
 
-## 安装
+## Feature Overview
 
-### 使用构建产物
+- **Directed arrows**: if A's body contains `[[B]]`, the arrow in the graph points from A to B; two edges that link to each other curve slightly to avoid overlapping.
+- **Drag to create links**: right-click and hold on a node in any layer, drag along the arrow to another note, and release to insert a new link to the target at the **beginning** of the source note; undo and redo are supported with `Ctrl+Z` / `Ctrl+Y`.
+- **Automatic three-layer layout**: white upper layer, light gray middle layer, and dark blue-black lower layer; a blue line separates the upper/middle layers, and a purple-red line separates the middle/lower layers. The dividers are slowly undulating curves, and note nodes also carry deterministic offsets to keep arrows from bunching up.
+- **Borderless free dragging**: the canvas has no hard-coded world edges; nodes can be moved horizontally and vertically to any position and can cross the regions that other knowledge networks originally occupied; a node changes layers only when it crosses a curved divider and is released. Positions are persisted as absolute X + layer-band-relative Y. Dragging a divider changes the heights of the three layers.
+- **Box selection and multi-select**: `Ctrl/Cmd+click` nodes to add them to or remove them from the selection one at a time; on empty space, `Ctrl/Cmd+left-click` and drag (which adds to the existing selection) or right-click and hold then drag (which replaces the selection) to marquee-select multiple nodes; dragging any selected node moves all selected nodes together, and on release they are all written to the layer containing the majority of the nodes.
+- **Native-style search**: the search box in the top-left corner of the graph supports names, paths, tags, aliases, and body text, plus quoted phrases, negations, and prefixes such as `file:` / `path:` / `tag:` / `content:` / `#tag`.
+- **Bookshelf-style network filtering**: lists every mutually disconnected knowledge network in the vault in descending order of total link count; names can be edited and multiple networks can be shown at once.
+- **Directional layout**: within a layer, link sources sit lower and link targets sit higher, with lightweight node separation that preserves a lively, organic feel rather than a mechanical grid. The initial automatic placement roughly separates different knowledge networks, and horizontal region widths are estimated dynamically from network size; this partitioning affects initialization only—it draws no network divider lines and does not restrict later dragging.
+- **Real-time layer masking**: show only the middle layer and above, or only the upper layer; after filtering, connectivity is recomputed and newly split networks are named with prefixes such as `A1-` and `B2-`.
+- **Link and backlink coordination**: links pointing to lower layers take on normal text color in the body; lower-layer sources do not appear in the backlinks panel of upper/middle-layer notes.
+- **Safe archiving**: middle-layer notes are copied to `remember/` and lower-layer notes to `subconscious/`, preserving the original directory structure automatically; by default the plugin only "blocks"—nothing is deleted or synced.
+- **Hidden per-note options**: each note automatically receives a line of HTML comment metadata. It is hidden in Live Preview / Reading view and can be edited by switching to Source mode; changes take effect as soon as the note is closed, including moving its storage location.
+- **File explorer auto-repair**: "illegal operations" such as dragging a note or an entire folder into or out of an archive directory, dragging a generated copy, or renaming an archive root directory are all normalized, leaving no duplicate or wrongly layered copies behind.
 
-把以下三个文件放进仓库目录：
+---
+
+## Installation
+
+### Install from Obsidian's Community Plugins (Recommended)
+
+Once the plugin is listed in the official [Community plugins directory](https://community.obsidian.md/plugins), you can search for **Hierarchical Knowledge Network** under **Settings → Community plugins → Browse**, then install and enable it. After that, Obsidian will check for updates automatically from this repository's GitHub Releases.
+
+If you can't find it yet, it is still in the review queue; use BRAT or manual installation below instead. Once it is listed, you can keep updating through BRAT or install the same plugin from the community store—both use the same plugin ID, so you won't end up with two copies.
+
+### Install with BRAT (Supports Auto-Update)
+
+1. Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat) (Beta Reviewers Auto-update Tool).
+2. Run the command `BRAT: Add a beta plugin for testing`.
+3. Enter `xys-wmj/hierarchical-knowledge-network`.
+4. Enable **Hierarchical Knowledge Network**. BRAT installs it from GitHub Releases and checks for updates afterward.
+
+### Manual Installation
+
+Download the following three files from the [latest Release](https://github.com/xys-wmj/hierarchical-knowledge-network/releases/latest):
 
 ```text
-<你的仓库>/.obsidian/plugins/hierarchical-knowledge-network/
+<your vault>/.obsidian/plugins/hierarchical-knowledge-network/
 ├── main.js
 ├── manifest.json
 └── styles.css
 ```
 
-然后在 Obsidian 中启用社区插件 **Hierarchical Knowledge Network**。
+Then enable **Hierarchical Knowledge Network** under **Settings → Community plugins** (you must first turn off Restricted mode).
 
-### 从源码构建
+### Build from Source
 
-需要 Node.js 18+：
+Requires Node.js 18+:
 
 ```bash
 npm install
 npm run build
 ```
 
-构建完成后，仓库根目录会生成 `main.js`。开发时可运行 `npm run dev` 监听源码变化。
+After the build completes, `main.js` is generated in the repository root. During development, run `npm run dev` to watch for source changes.
 
-`manifest.json` 中 `minAppVersion` 为 `1.5.0`，当前按桌面端设计（`isDesktopOnly: true`）。
+`minAppVersion` in `manifest.json` is `1.5.0`; the plugin is currently designed for desktop only (`isDesktopOnly: true`).
 
 ---
 
-## 使用说明
+## Usage
 
-### 关系图谱
+### Graph View
 
-打开原生的 **Graph view**，插件会用分层画布替换其中的节点和连线。右侧图标依次为：
+Open the native **Graph view**, and the plugin replaces its nodes and links with a layered canvas. The icons on the right are, in order:
 
-| 图标 | 作用 |
+| Icon | Function |
 | --- | --- |
-| 旋转箭头 | 恢复默认分层比例并适配视图 |
-| 四角箭头 | 适配全部笔记（无边界画布，按实际内容动态计算范围） |
-| 滑杆 | 打开显示设置面板 |
-| 书架 | 打开知识网络书架 |
+| Rotating arrow | Restore the default layer proportions and fit the view |
+| Four-corner arrows | Fit all notes (borderless canvas; range calculated dynamically from actual content) |
+| Slider | Open the display settings panel |
+| Bookshelf | Open the knowledge network bookshelf |
 
-画布交互：
+Canvas interactions:
 
-| 操作 | 效果 |
+| Operation | Effect |
 | --- | --- |
-| 左键拖动光点 | 自由移动；拖过蓝线/紫红线后松开则换层；没有网络边界或画布边缘限制 |
-| 左键拖动空白 | 平移画布（无边界），保留当前多选 |
-| 左键单击空白（不拖动） | 取消所有光点选择，并清空框选预览、悬停与提示等临时画布状态；搜索、书架和层级筛选保持不变 |
-| 滚轮 | 以鼠标位置为中心缩放 |
-| 双击空白 | 适配全部笔记（按实际内容动态计算范围） |
-| 单击光点 | 打开笔记 |
-| `Ctrl/Cmd+点击`光点 | 切换该光点的选中状态，不打开笔记 |
-| 空白处 `Ctrl/Cmd+左键`拖动 | 拉出虚线选择框，并加入已有选择；若只是单击而没有拖动，则等同于普通空白单击，取消所有选择 |
-| 空白处长按右键约 0.45 秒后拖动 | 拉出虚线选择框并替换当前选择（无需按 Ctrl） |
-| 拖动任一已选光点 | 整体移动全部选中光点；松手后按多数光点所在层统一写入该层，平票时以拖动的主光点为参考 |
-| 右键单击光点 | 打开节点菜单（换层、屏蔽、同步、删除、新建链接） |
-| 右键长按光点约 0.6 秒后拖动 | 从源笔记向鼠标方向画出箭头；拖到目标光点上松开，即在源笔记**开头**插入新链接。每一层的光点都支持 |
-| `Ctrl+Z` / `Ctrl+Y`（或 `Ctrl+Shift+Z`） | 撤销 / 重做通过图谱新建的链接；画布获得焦点时生效，不干扰搜索框或编辑器的原有撤销 |
-| 右键拖动蓝线 / 紫红线 | 调整三个层带的高度 |
-| 悬停光点 | 显示标题、路径和连接数 |
+| Left-drag a node | Moves it freely; drag across the blue or purple-red line and release to change layers; there are no network boundaries or canvas-edge limits |
+| Left-drag empty space | Pans the canvas (borderless) and keeps the current multi-selection |
+| Left-click empty space (without dragging) | Clears all node selections and resets temporary canvas state such as the box-selection preview, hover, and tooltips; search, bookshelf, and layer filters remain unchanged |
+| Mouse wheel | Zooms centered on the mouse position |
+| Double-click empty space | Fits all notes (range calculated dynamically from actual content) |
+| Click a node | Opens the note |
+| `Ctrl/Cmd+click` a node | Toggles the node's selection without opening the note |
+| `Ctrl/Cmd+left-click` and drag on empty space | Draws a dashed selection box and adds to the existing selection; a click without dragging behaves like a normal empty-space click and clears all selections |
+| Right-click and hold on empty space for about 0.45 seconds, then drag | Draws a dashed selection box and replaces the current selection (no Ctrl needed) |
+| Drag any selected node | Moves all selected nodes together; on release, all of them are written to the layer containing the majority of the nodes, with the dragged primary node used as the tiebreaker |
+| Right-click a node | Opens the node menu (change layer, block, sync, delete, create link) |
+| Right-click and hold a node for about 0.6 seconds, then drag | Draws an arrow from the source note toward the mouse; release over a target node to insert a new link at the **beginning** of the source note. Supported for nodes in every layer |
+| `Ctrl+Z` / `Ctrl+Y` (or `Ctrl+Shift+Z`) | Undo / redo links created through the graph; active when the canvas has focus and does not interfere with the search box's or editor's native undo |
+| Right-drag the blue or purple-red line | Adjusts the heights of the three layer bands |
+| Hover over a node | Shows the title, path, and connection count |
 
-图层筛选按钮、书架筛选和显示设置都只影响当前画布；不会修改笔记内容。
+Layer filter buttons, bookshelf filters, and display settings only affect the current canvas; they do not modify note content.
 
-### 图谱搜索
+### Graph Search
 
-搜索框位于画布左上角，与原生图谱的位置一致：
+The search box is in the top-left corner of the canvas, matching the position in the native graph:
 
-- 直接输入文字：同时匹配文件名、路径、标签、别名和正文。
-- `"完整短语"`：匹配包含空格的短语。
-- `-词`：排除包含该词的笔记（可与其他条件组合）。
-- `file:词`：只匹配文件名。
-- `path:词`：只匹配路径。
-- `tag:词` 或 `#tag`：匹配标签。
-- `content:词`：只匹配正文。
+- Type text directly: matches file names, paths, tags, aliases, and body text at the same time.
+- `"full phrase"`: matches phrases containing spaces.
+- `-word`: excludes notes containing the word (can be combined with other conditions).
+- `file:word`: matches file names only.
+- `path:word`: matches paths only.
+- `tag:word` or `#tag`: matches tags.
+- `content:word`: matches body text only.
 
-匹配的笔记会高亮并保留标签；其他笔记变暗并暂时隐藏标签。清除搜索后恢复完整布局和标签。
+Matching notes are highlighted and keep their labels; other notes are dimmed and their labels are temporarily hidden. Clearing the search restores the full layout and labels.
 
-### 显示设置
+### Display Settings
 
-点右侧滑杆图标打开显示设置：
+Click the slider icon on the right to open display settings:
 
-- **光点大小**：`0.7`–`3.0`，默认 `1.7`。
-- **标签字号**：`9`–`28 px`，默认 `14 px`。
-- **重置所有光点位置**：删除所有手动拖动位置，恢复自动布局。
+- **Node size**: `0.7`–`3.0`, default `1.7`.
+- **Label font size**: `9`–`28 px`, default `14 px`.
+- **Reset all node positions**: removes all manually dragged positions and restores the automatic layout.
 
-同样的滑杆也出现在插件设置页，并额外提供一个“恢复默认布局”按钮。拖动后的位置和大小会持久保存。
+The same sliders also appear on the plugin settings page, along with an additional "Restore default layout" button. Dragged positions and sizes are persisted.
 
-### 知识网络书架
+### Knowledge Network Bookshelf
 
-书架把“总能通过链接走到彼此”的笔记视为同一个网络（弱连通分量；孤立笔记也会成为单独的网络）。
+The bookshelf treats notes that "can always reach each other through links" as one network (weakly connected components; isolated notes also become separate networks).
 
-- 默认按**链接总数从多到少**排序。
-- 点复选框可同时显示多套网络；支持“全选 / 全不选”。
-- 每一行的名称可以直接编辑，会持久保存。
-- 过滤按钮：
-  - **全部**：显示三层，按原始网络分组。
-  - **隐藏下层**：移除下层笔记后重新找连通分量。
-  - **仅上层**：只保留上层笔记并重新找连通分量。
-- 过滤后，拆分出的新集合用 `字母 + 序号` 作为前缀，例如 `A1-项目名称`、`B2-项目名称`；字母沿用原网络编号，序号按该子集的链接数排列。
+- By default, sorted by **total link count in descending order**.
+- Click checkboxes to show multiple networks at once; "Select all / Deselect all" is supported.
+- Names in each row can be edited directly and are persisted.
+- Filter buttons:
+  - **All**: shows all three layers, grouped by the original networks.
+  - **Hide lower layer**: removes lower-layer notes and recomputes connected components.
+  - **Upper layer only**: keeps only upper-layer notes and recomputes connected components.
+- After filtering, newly split sets are prefixed with `letter + number`, for example `A1-project-name` and `B2-project-name`; the letter carries over from the original network's designation, and the number is ordered by the subset's link count.
 
-### 分层规则
+### Layering Rules
 
-- 新笔记默认全部位于**上层白色区**。
-- 同一层内，链接的起点向下、终点向上；强连通环整体居中。
-- 同一网络中的光点会进行轻量的两两分离，避免完全重叠；手动拖动过的光点优先保持原位置。
-- 初次布局按知识网络大小估算横向区间：网络越大区间越宽，单篇笔记只占一个窄区间。该区间仅用于自动摆放，不绘制网络分隔线，也不会限制用户之后的移动。
-- 筛选或换层后，图谱会根据当前可见节点重新计算网络和位置。
-- 默认层带比例是 `38% / 30% / 32%`；拖动曲线分隔线可调整，比例会保存。
-- 自动布局是确定性的：同一份仓库数据在重新扫描后大致保持稳定，不会每次爆炸式随机重排。
-- 手动拖动的光点可以停留在画布上的任意位置；适配视图会按这些实际位置扩展范围。
+- All new notes are placed in the **upper white layer** by default.
+- Within a layer, link sources point downward and link targets point upward; strongly connected cycles are centered as a whole.
+- Nodes in the same network undergo lightweight pairwise separation to avoid complete overlap; nodes that have been dragged manually keep their positions with priority.
+- The initial layout estimates horizontal regions from knowledge network size: larger networks get wider regions, and a single note occupies only a narrow region. These regions are used only for automatic placement; no network divider lines are drawn, and they do not restrict the user's later movement.
+- After filtering or a layer change, the graph recomputes networks and positions from the currently visible nodes.
+- The default layer-band proportions are `38% / 30% / 32%`; drag the curved dividers to adjust them, and the proportions are saved.
+- The automatic layout is deterministic: the same vault data remains roughly stable after rescans and does not explode into a random rearrangement each time.
+- Manually dragged nodes can come to rest anywhere on the canvas; Fit view expands the range according to their actual positions.
 
-### 视觉效果与反链
+### Visual Effects and Backlinks
 
-- 指向**下层**笔记的链接仍可点击，但不再显示链接颜色和下划线，看起来与普通文本一致（阅读模式和 Live Preview 均生效）。
-- 下层笔记指向中层/上层笔记时，被指向笔记的**反向链接面板**会隐藏这些来自下层的行。
-- 使用默认的“屏蔽”选项时，在别的笔记里点击指向某篇已存档笔记的链接，会打开 `remember/` 或 `subconscious/` 中的副本，并保留标题锚点；直接打开原笔记仍然正常。
-- 位于下层的原始笔记会从左侧文件浏览器中隐藏；`subconscious/` 文件夹本身也始终隐藏。搜索、图谱和 `remember/` 仍可正常看到这些笔记。
+- Links to **lower-layer** notes are still clickable but no longer show the link color or underline, so they look like normal text (applies in both Reading view and Live Preview).
+- When a lower-layer note links to a middle/upper-layer note, the target note's **backlinks panel** hides these rows originating from the lower layer.
+- With the default "block" option, clicking a link to an archived note in another note opens the copy in `remember/` or `subconscious/` and preserves heading anchors; opening the original note directly still works normally.
+- Original notes in the lower layer are hidden from the file explorer on the left; the `subconscious/` folder itself is also always hidden. Search, the graph, and `remember/` can still see these notes normally.
 
-### remember / subconscious 存档
+### remember / subconscious Archives
 
-层级被移动到 2 或 3 时，插件会在仓库根目录自动建立：
+When a note is moved to layer 2 or 3, the plugin automatically creates the following at the vault root:
 
 ```text
 remember/
 subconscious/
 ```
 
-并按照“前缀 + 原始相对路径”复制，例如：
+and copies the note according to "prefix + original relative path", for example:
 
 ```text
 projects/beta/Beta Hub.md
@@ -161,125 +184,160 @@ projects/beta/Beta Hub.md
 → subconscious/projects/beta/Beta Hub.md
 ```
 
-- `remember/` 是普通可见目录。
-- `subconscious/` 仍在 Obsidian 索引中，搜索和知识图谱都能发现它，但文件浏览器里默认隐藏。
-- 原始笔记拥有三种独立选项：**删除原笔记**、**屏蔽原笔记链接**、**定时同步**。默认只开启“屏蔽”。
-- 原笔记被删除后，存档副本成为正式笔记；此时再换层，文件本身会跟随层级在根目录与两个存档目录之间移动。
-- 生成的副本由插件管理；直接编辑副本不会反向修改原笔记，副本会在下次检查时按原笔记恢复。
+- `remember/` is a normal, visible directory.
+- `subconscious/` remains in Obsidian's index and can be found by search and the knowledge graph, but it is hidden from the file explorer by default.
+- The original note has three independent options: **Delete the original note**, **Block links to the original note**, and **Scheduled sync**. Only "block" is enabled by default.
+- Once the original note is deleted, the archived copy becomes a full-fledged note; if it changes layers afterward, the file itself moves between the vault root and the two archive directories along with its layer.
+- Generated copies are managed by the plugin; editing a copy directly does not propagate changes back to the original note, and the copy is restored from the original note on the next check.
 
-### 非法拖拽与自动修复
+### Invalid Drag-and-Drop and Automatic Repair
 
-文件管理器里的移动/重命名也会被视为层级意图，并按目标位置归一化：
+Moves and renames in the file explorer are also treated as layer intent and normalized according to the destination:
 
-| 操作 | 结果 |
+| Operation | Result |
 | --- | --- |
-| 普通笔记拖入 `remember/` 或 `subconscious/` | 成为该层的存档原生笔记，旧副本和映射被清理 |
-| 存档原生笔记拖出存档目录 | 变回上层笔记，层元数据同步改为 `1` |
-| 整个文件夹拖入/拖出存档目录 | 对文件夹内所有 Markdown 笔记执行上述规则 |
-| 把生成的副本在同一个存档内挪动 | 保留副本，只更新映射路径，原笔记层级不变 |
-| 把生成的副本拖到另一个存档 | 原笔记改为目标层，副本在正确目录重建 |
-| 把生成的副本拖到存档目录外 | 原笔记回到上层，多余副本被移除 |
-| 删除生成的副本 | 只要原笔记还在，就会自动重建 |
-| 删除原笔记 | 副本成为正式笔记，图谱中不会出现两个节点 |
-| 重命名 / 移动 `remember/` 或 `subconscious/` 根目录 | 固定目录不能移动，插件会立即恢复并提示 |
-| 删除整个存档目录 | 仍在的普通笔记会按层级重建所需副本；被删除的存档原生笔记不会被复活 |
-| 在 `.trash` 中恢复或移入文件 | 回收站移动不会被误判为换层 |
-| 手写非法 `layer` 值 | 仅接受 `1` / `2` / `3`（`-1` 视作 `3`），其他值归一为 `1` |
+| A regular note dragged into `remember/` or `subconscious/` | Becomes an archive-native note of that layer; the old copy and mapping are cleaned up |
+| An archive-native note dragged out of an archive directory | Reverts to an upper-layer note, and the layer metadata is updated to `1` as well |
+| An entire folder dragged into/out of an archive directory | The above rules are applied to all Markdown notes in the folder |
+| A generated copy moved within the same archive | The copy is kept, only the mapping path is updated, and the original note's layer stays the same |
+| A generated copy dragged into another archive | The original note is switched to the destination layer, and the copy is rebuilt in the correct directory |
+| A generated copy dragged outside the archive directories | The original note returns to the upper layer, and the extra copy is removed |
+| A generated copy deleted | It is automatically rebuilt as long as the original note still exists |
+| The original note deleted | The copy becomes a full-fledged note, and no duplicate node appears in the graph |
+| Renaming / moving the `remember/` or `subconscious/` root directory | Fixed directories cannot be moved; the plugin restores them immediately and shows a notice |
+| Deleting an entire archive directory | Remaining regular notes have the required copies rebuilt according to their layers; deleted archive-native notes are not brought back |
+| Restoring a file from `.trash` or moving a file into it | Trash moves are not mistaken for layer changes |
+| A hand-written invalid `layer` value | Only `1` / `2` / `3` are accepted (`-1` is treated as `3`); any other value is normalized to `1` |
 
-如果一个映射的原笔记和副本都已不存在，插件会在下一次扫描时清理这条过期映射。
+If both the original note and the copy of a mapping no longer exist, the plugin removes the stale mapping on the next scan.
 
-### 逐笔记隐藏元数据
+### Per-Note Hidden Metadata
 
-插件会自动为 Markdown 笔记插入一行 HTML 注释。它位于 YAML frontmatter 之后、正文之前：
+The plugin automatically inserts a line of HTML comment into Markdown notes. It sits after the YAML frontmatter and before the body:
 
 ```markdown
 <!-- hkn-meta {"layer":1,"delete":false,"block":true,"sync":false} -->
 ```
 
-| 字段 | 含义 |
+| Field | Meaning |
 | --- | --- |
-| `layer` | `1` 上层（白）、`2` 中层（浅灰，remember）、`3` 下层（深蓝黑，subconscious） |
-| `delete` | 复制完成后删除原笔记（默认使用 Obsidian 回收站，可在设置中关闭） |
-| `block` | 其他笔记中的链接跳转到副本；原笔记仍可单独打开和编辑 |
-| `sync` | 按设置中的间隔，把原笔记的更改单向同步到副本 |
+| `layer` | `1` upper layer (white), `2` middle layer (light gray, remember), `3` lower layer (dark blue-black, subconscious) |
+| `delete` | Delete the original note after copying is complete (uses the Obsidian trash by default; can be disabled in settings) |
+| `block` | Links in other notes jump to the copy; the original note can still be opened and edited separately |
+| `sync` | One-way sync of changes from the original note to the copy at the interval configured in settings |
 
-编辑方式：
+How to edit:
 
-1. 将当前笔记切换到**源码模式**（命令：`Toggle Live Preview/Source mode`）。
-2. 修改注释中的 JSON 字段。
-3. 关闭该笔记，变更立即生效；如果改变了 `layer`，副本目录也会一起调整。
+1. Switch the current note to **Source mode** (command: `Toggle Live Preview/Source mode`).
+2. Modify the JSON fields in the comment.
+3. Close the note and the changes take effect immediately; if you changed `layer`, the copy directory is adjusted as well.
 
-元数据行在 Live Preview 和阅读模式中隐藏，因此不会干扰正常阅读。YAML frontmatter、标题和正文顺序不会被破坏；通过图谱“右键长按拖动”插入的新链接会显式放在元数据行之后、正文最前面。
+The metadata line is hidden in Live Preview and Reading view, so it does not interfere with normal reading. The order of the YAML frontmatter, headings, and body text is not disrupted; new links inserted through the graph's "right-click, hold, and drag" gesture are explicitly placed after the metadata line and at the very beginning of the body.
 
-### 设置与命令
+### Settings and Commands
 
-设置中的选项：
+Options in settings:
 
-- **自动注入隐藏元数据**：默认开启。关闭后，新建或已有笔记不会自动补元数据（手动命令仍可用）。
-- **后台同步间隔**：默认 30 秒。
-- **删除原笔记时使用回收站**：默认开启。
-- **图谱光点大小 / 图谱标签字号**：与画布内显示设置联动。
-- **恢复默认布局**：清除所有手动拖动位置。
-- **立即同步副本**、**重新扫描**。
+- **Automatically inject hidden metadata**: enabled by default. When disabled, new or existing notes are not automatically given metadata (the manual command still works).
+- **Background sync interval**: default 30 seconds.
+- **Use trash when deleting the original note**: enabled by default.
+- **Graph node size / graph label font size**: linked with the in-canvas display settings.
+- **Restore default layout**: clears all manually dragged positions.
+- **Sync copies now**, **Rescan**.
 
-命令面板中提供：
+The command palette provides:
 
-- 打开分层知识网络
-- 重新扫描知识网络
-- 立即同步 remember / subconscious 副本
-- 为所有笔记补充隐藏的 HKN 元数据
-- 重置图谱中所有光点的拖动位置
+- Open Hierarchical Knowledge Network
+- Rescan knowledge network
+- Sync remember / subconscious copies now
+- Populate hidden HKN metadata for all notes
+- Reset dragged positions of all nodes in the graph
 
 ---
 
-## 设计说明
+## Design Notes
 
-- **网络发现**：基于 Obsidian 解析后的链接建立无向图，求弱连通分量；按链接出现次数加权排序。
-- **有向布局**：先对每个网络求强连通分量（Tarjan），在压缩后的 DAG 上做最长路径分层；随后用几轮重心排序减少交叉，再做轻量光点分离。
-- **方向位置**：链接源头放在层内更低的位置，目标放在更高位置；强连通分量没有可靠方向时居中并加入确定性抖动。
-- **无边界布局**：横向区间按网络规模动态估算，只用于初次自动摆放；画布不绘制网络分隔线，也不保存固定世界边界。适配范围由当前所有光点的实际位置动态计算。
-- **位置持久化**：手动位置按“绝对世界 X + 层带内相对 Y”保存，因此可以跨网络、越过原区间或画布边缘，缩放窗口和拖动分隔线后仍然稳定；旧版“网络内相对 X”会在首次布局时自动换算成绝对位置。
-- **框选与整体移动**：框选命中使用屏幕空间圆与矩形相交判断；拖动多选组时记录所有成员起始位置并施加同一位移。松手后统计各成员所在的视觉层带，以多数层作为目标层；少数层成员会被收拢进目标层带，并通过批量换层接口一次性更新元数据与存档副本。
-- **副本**：副本路径记录在插件数据中；重命名或移动原笔记会同步移动副本，启动时会检查并修复丢失、错层或残留的副本。
-- **隐藏元数据**：Live Preview 中使用 CodeMirror 行装饰隐藏元数据行；源码模式不受影响。
-- **归一化**：文件系统事件是层级的最终依据；插件内部的复制、移动和写入通过一次性抑制标记与用户操作区分，避免自触发循环。
+- **Network discovery**: builds an undirected graph from Obsidian's parsed links and finds weakly connected components; sorts them weighted by link occurrence count.
+- **Directed layout**: first computes strongly connected components (Tarjan) for each network, then performs longest-path layering on the condensed DAG; afterward, a few rounds of barycenter ordering reduce crossings, followed by lightweight node separation.
+- **Directional positioning**: link sources are placed lower within the layer and targets higher; strongly connected components with no reliable direction are centered and given deterministic jitter.
+- **Borderless layout**: horizontal regions are estimated dynamically from network size and used only for the initial automatic placement; the canvas draws no network divider lines and stores no fixed world boundaries. The fit range is calculated dynamically from the actual positions of all current nodes.
+- **Position persistence**: manual positions are saved as "absolute world X + layer-band-relative Y", so they can span networks, extend beyond the original regions or canvas edges, and remain stable after resizing the window or dragging dividers; the legacy "network-relative X" is automatically converted to absolute positions on the first layout.
+- **Box selection and group movement**: box-selection hits are determined by circle-rectangle intersection in screen space; when dragging a multi-selection, the starting positions of all members are recorded and the same displacement is applied. On release, the visual layer band of each member is tallied and the majority layer becomes the target layer; members in minority layers are pulled into the target layer band, and metadata and archive copies are updated in a single pass through the batch layer-change API.
+- **Copies**: copy paths are recorded in the plugin data; renaming or moving the original note moves the copy along with it, and startup checks for and repairs missing, wrongly layered, or leftover copies.
+- **Hidden metadata**: in Live Preview, a CodeMirror line decoration hides the metadata line; Source mode is unaffected.
+- **Normalization**: file system events are the final authority on layers; the plugin's internal copies, moves, and writes are distinguished from user actions by one-shot suppression flags to avoid self-triggering loops.
 
-主要源码：
+Main source code:
 
 ```text
 src/
-├── main.ts                 # 插件生命周期、命令、设置、快照和存档协调
+├── main.ts                 # Plugin lifecycle, commands, settings, snapshots, and archive coordination
 ├── core/
-│   ├── types.ts            # 类型、常量、默认设置
-│   ├── graph.ts            # 弱连通分量、过滤拆分、命名
-│   └── meta.ts             # hkn-meta 注释解析与写回
+│   ├── types.ts            # Types, constants, default settings
+│   ├── graph.ts            # Weakly connected components, filtering and splitting, naming
+│   └── meta.ts             # hkn-meta comment parsing and write-back
 ├── view/
-│   ├── layout.ts           # SCC / 分层 / 横向排序 / 光点分离
-│   └── GraphOverlay.ts     # Canvas 图谱、搜索、书架、拖拽、缩放
+│   ├── layout.ts           # SCC / layering / horizontal ordering / node separation
+│   └── GraphOverlay.ts     # Canvas graph, search, bookshelf, dragging, zooming
 ├── notes/
-│   └── archive.ts          # remember / subconscious 副本管理
+│   └── archive.ts          # remember / subconscious copy management
 └── patches/
-    ├── LinkDecorator.ts    # 链接去色、反链隐藏、文件浏览器隐藏、屏蔽跳转
-    └── metaLine.ts         # Live Preview 中隐藏元数据行
+    ├── LinkDecorator.ts    # Link de-coloring, backlink hiding, file explorer hiding, blocked-link jumps
+    └── metaLine.ts         # Hide metadata line in Live Preview
 ```
 
 ---
 
-## 已知限制
+## Known Limitations
 
-- 插件替换了原生 Graph view 的画面；原生图谱的“力导向参数 / 分组 / 原生过滤面板”不会作用于新的 Canvas。替代功能是：自定义搜索、显示设置、书架多选与分层筛选。
-- 新的画布始终展示整个仓库的连通网络，不跟随原生图谱的“局部图谱”深度设置。
-- 文件浏览器的隐藏依赖 Obsidian 的 DOM 结构；使用第三方文件浏览器插件或特殊主题时，隐藏效果可能不完整。
-- 链接去色、反链隐藏和屏蔽跳转依赖 Obsidian 的 DOM；这些文档级增强主要在主窗口中生效，独立弹出窗口中的编辑器可能不会应用全部样式或跳转规则。
-- 已删除原笔记的副本会作为正式笔记出现在图谱中；当原笔记还存在时，生成的副本不会重复显示为额外节点。
-- `sync` 是单向的（原笔记 → 副本）。直接编辑自动生成的镜像副本，不会反向修改原笔记。
-- `subconscious/` 只是在文件浏览器中隐藏，搜索、其他插件和第三方同步工具仍然能看到这些文件。若使用云同步，请按需排除该目录。
-- 图谱建链的撤销/重做记录只保存在当前插件会话中，重新加载 Obsidian 或插件后会清空；如果源笔记在建链后被修改，为避免覆盖新内容，撤销/重做会拒绝执行并提示。
-- 自动注入会为仓库里的 Markdown 笔记各写入一次隐藏元数据行；首次启用前建议备份仓库。
-- 删除原笔记是不可逆操作（除非使用回收站或已有备份）；默认行为只是复制并屏蔽，不会删除。
+- The plugin replaces the rendering of the native Graph view; the native graph's "force parameters / groups / native filter panel" do not apply to the new Canvas. The replacements are: custom search, display settings, bookshelf multi-select, and layer filtering.
+- The new canvas always displays the vault's connected networks as a whole and does not follow the native graph's "Local graph" depth setting.
+- Hiding in the file explorer relies on Obsidian's DOM structure; with third-party file explorer plugins or special themes, hiding may be incomplete.
+- Link de-coloring, backlink hiding, and blocked-link redirection rely on Obsidian's DOM; these document-level enhancements mainly take effect in the main window, and editors in separate pop-out windows may not apply all styles or jump rules.
+- Copies whose original note has been deleted appear in the graph as full-fledged notes; while the original note still exists, the generated copy is not shown as an extra duplicate node.
+- `sync` is one-way (original note → copy). Editing an automatically generated mirror copy directly does not modify the original note in reverse.
+- `subconscious/` is only hidden in the file explorer; search, other plugins, and third-party sync tools can still see these files. If you use cloud sync, exclude this directory as needed.
+- Undo/redo history for links created in the graph is kept only in the current plugin session and is cleared after reloading Obsidian or the plugin; if the source note has been modified since the link was created, undo/redo refuses to run and shows a notice to avoid overwriting new content.
+- Auto-injection writes a hidden metadata line once to each Markdown note in the vault; back up the vault before enabling it for the first time.
+- Deleting the original note is irreversible (unless the trash is used or a backup exists); the default behavior only copies and blocks—nothing is deleted.
 
 ---
 
+## Privacy and Data Safety
+
+- **Fully local**: the plugin has no server, makes no network requests, and collects no telemetry or usage data.
+- **Modifies vault files**: the plugin writes a single hidden `hkn-meta` HTML comment line into managed Markdown notes; creates `remember/` and `subconscious/` copies when a note moves to layer 2/3; and deletes original files only when "delete the original note" is explicitly checked (off by default, and uses the trash by default).
+- **Backup advice**: before enabling the plugin for the first time or adjusting layers in bulk, back up your vault or use version control such as Git.
+- **Security reports**: do not report vulnerabilities publicly; report them privately following the process in [SECURITY.md](SECURITY.md).
+
+## Compatibility
+
+- Desktop only (`isDesktopOnly: true`), with a minimum Obsidian version of `1.5.0`.
+- Development and testing are based on Obsidian `1.8.x`. The plugin touches some of Obsidian's internal APIs; if problems appear after a major Obsidian upgrade, update to the latest plugin version first and then file an issue.
+- Combinations with third-party file explorers, themes, and sync tools have not been tested individually; see [Known Limitations](#known-limitations) for details.
+
+## Automatic Updates
+
+This plugin is distributed through GitHub Releases: each version corresponds to a tag without a `v` prefix and includes `main.js`, `manifest.json`, and `styles.css`. The community plugin store and BRAT both read updates from here. After installation, updates do not change the plugin ID, settings, or graph data.
+
+## Support and Feedback
+
+- Usage questions, feature requests, and bug reports: [GitHub Issues](https://github.com/xys-wmj/hierarchical-knowledge-network/issues)
+- Before submitting, search for an existing issue and provide the plugin version, Obsidian version, operating system, and reproduction steps in the template.
+- For security vulnerabilities, use the private reporting channel in [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+PRs are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development environment, code structure, and commit requirements, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for the community code of conduct. See [RELEASING.md](RELEASING.md) for the release process.
+
+## Disclaimer
+
+This plugin is an independent open-source project and is not officially affiliated with Obsidian. Obsidian is a trademark of its owner. The plugin name and description are used only to indicate compatibility.
+
+The only official distribution channels are this repository's GitHub Releases and the Obsidian Community Plugins directory. Use binaries obtained from other sources with caution.
+
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 xys
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete changelog.

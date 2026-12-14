@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="hkn-title hkn-desc">
+  <title id="hkn-title">Hierarchical Knowledge Network</title>
+  <desc id="hkn-desc">A directed, three-layer knowledge network for Obsidian.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111d33"/>
+    </linearGradient>
+    <linearGradient id="top-layer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f7f8fa"/>
+      <stop offset="1" stop-color="#e8ebf1"/>
+    </linearGradient>
+    <linearGradient id="mid-layer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#dfe3ea"/>
+      <stop offset="1" stop-color="#c9d0db"/>
+    </linearGradient>
+    <linearGradient id="bottom-layer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#141f33"/>
+      <stop offset="1" stop-color="#1b2b47"/>
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4f8cff"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c05cff"/>
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8ea6c8"/>
+    </marker>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+
+  <!-- Brand text -->
+  <g fill="#f5f7fb" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+    <text x="64" y="132" font-size="34" font-weight="700" letter-spacing="-0.4">Hierarchical Knowledge Network</text>
+    <text x="64" y="166" font-size="17" fill="#9db0c9" font-weight="400">A directed, three-layer knowledge network for Obsidian</text>
+  </g>
+  <g fill="#7f93ae" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" letter-spacing="1.4">
+    <text x="64" y="228">LAYER 1 · SURFACE</text>
+    <text x="64" y="252">LAYER 2 · REMEMBER</text>
+    <text x="64" y="276">LAYER 3 · SUBCONSCIOUS</text>
+  </g>
+
+  <!-- Layer legend dots -->
+  <circle cx="266" cy="223" r="5" fill="#f2f4f8"/>
+  <circle cx="276" cy="247" r="5" fill="#c2c9d5"/>
+  <circle cx="286" cy="271" r="5" fill="#203350" stroke="#4a6285" stroke-width="1.5"/>
+
+  <!-- Graph illustration -->
+  <g transform="translate(640 30) scale(0.78)">
+    <!-- Layer bands -->
+    <rect x="0" y="52" width="706" height="82" rx="18" fill="url(#top-layer)" opacity="0.96"/>
+    <rect x="0" y="150" width="706" height="70" rx="18" fill="url(#mid-layer)" opacity="0.96"/>
+    <rect x="0" y="236" width="706" height="66" rx="18" fill="url(#bottom-layer)" stroke="#33476a" stroke-width="1.5"/>
+
+    <!-- Curved separators -->
+    <path d="M0,128 C120,116 240,140 360,128 C480,116 600,140 706,128" fill="none" stroke="#4f8cff" stroke-width="3" opacity="0.9"/>
+    <path d="M0,214 C120,202 240,226 360,214 C480,202 600,226 706,214" fill="none" stroke="#c05cff" stroke-width="3" opacity="0.9"/>
+
+    <!-- Edges -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M110,96 C150,130 180,150 214,168" stroke="#5f7394" stroke-width="2" marker-end="url(#arrow-soft)"/>
+      <path d="M260,100 C300,140 340,170 378,186" stroke="#4f8cff" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+      <path d="M430,100 C450,140 470,170 492,186" stroke="#5f7394" stroke-width="2" marker-end="url(#arrow-soft)"/>
+      <path d="M600,108 C620,150 640,170 660,184" stroke="#c05cff" stroke-width="2.2" marker-end="url(#arrow-pink)"/>
+
+      <path d="M214,184 C240,210 270,230 304,252" stroke="#4f8cff" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+      <path d="M378,196 C390,220 404,238 420,252" stroke="#5f7394" stroke-width="2" marker-end="url(#arrow-soft)"/>
+      <path d="M492,196 C520,220 552,238 586,252" stroke="#c05cff" stroke-width="2.2" marker-end="url(#arrow-pink)"/>
+      <path d="M660,190 C672,214 680,232 688,250" stroke="#5f7394" stroke-width="2" marker-end="url(#arrow-soft)"/>
+
+      <path d="M260,100 C330,110 370,120 430,100" stroke="#8ea6c8" stroke-width="1.6" opacity="0.7"/>
+      <path d="M650,255 C560,262 470,242 378,196" stroke="#8ea6c8" stroke-width="1.6" opacity="0.6" stroke-dasharray="5 5"/>
+    </g>
+
+    <!-- Surface nodes -->
+    <g fill="#0f1a2c">
+      <circle cx="110" cy="92" r="9" fill="#2f6fed"/>
+      <circle cx="260" cy="96" r="8" fill="#1b2739"/>
+      <circle cx="430" cy="96" r="8" fill="#1b2739"/>
+      <circle cx="600" cy="104" r="9" fill="#7a3ef0"/>
+      <circle cx="680" cy="84" r="6" fill="#1b2739" opacity="0.75"/>
+    </g>
+
+    <!-- Middle nodes -->
+    <g>
+      <circle cx="214" cy="184" r="9" fill="#59657a"/>
+      <circle cx="378" cy="192" r="8" fill="#59657a"/>
+      <circle cx="492" cy="192" r="8" fill="#59657a"/>
+      <circle cx="660" cy="186" r="9" fill="#59657a"/>
+    </g>
+
+    <!-- Bottom nodes -->
+    <g filter="url(#glow)">
+      <circle cx="304" cy="256" r="9" fill="#6ea8ff"/>
+      <circle cx="420" cy="256" r="8" fill="#9a6bff"/>
+      <circle cx="586" cy="256" r="9" fill="#d06bff"/>
+      <circle cx="688" cy="254" r="7" fill="#6ea8ff" opacity="0.85"/>
+    </g>
+    <g>
+      <circle cx="304" cy="256" r="4" fill="#0b1220"/>
+      <circle cx="420" cy="256" r="3.5" fill="#0b1220"/>
+      <circle cx="586" cy="256" r="4" fill="#0b1220"/>
+    </g>
+  </g>
+</svg>

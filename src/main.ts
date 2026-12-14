@@ -655,7 +655,7 @@ export default class HKNPlugin extends Plugin {
     const edgeCounts = new Map<string, GraphLink>();
     const addEdge = (source: string, target: string, count: number) => {
       if (source === target || count <= 0) return;
-      const key = `${source} ${target}`;
+      const key = `${source}\u0000${target}`;
       const existing = edgeCounts.get(key);
       if (existing) existing.count += count;
       else edgeCounts.set(key, { source, target, count });

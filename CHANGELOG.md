@@ -1,5 +1,28 @@
 # 修改日志
 
+本文件记录用户可见的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [1.0.0] - 2026-12-14
+
+首个公开发布版本，可作为 Obsidian 社区插件分发。
+
+### 新增
+
+- 通过 GitHub Releases 发布 `main.js`、`manifest.json`、`styles.css`，支持社区商店、BRAT 和手动安装，并由 Obsidian / BRAT 自动检查更新。
+- 完整的开源与创作者保护文件：MIT [LICENSE](LICENSE)、版权声明、[CONTRIBUTING.md](CONTRIBUTING.md)、[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)、[SECURITY.md](SECURITY.md)、[RELEASING.md](RELEASING.md)，以及 Issue / PR 模板。
+- GitHub Actions：CI 执行类型检查与生产构建；推送标签时自动校验版本一致性、生成构建证明（artifact attestation）并创建草稿 Release，审阅后再发布。
+- 提交说明对齐官方最新流程：通过 [community.obsidian.md](https://community.obsidian.md) 提交，不再向 `obsidian-releases` 提 PR。
+
+### 变更
+
+- 版本号从 `0.1.0` 提升至 `1.0.0`。
+- 构建产物 `main.js` 不再提交到仓库，改由发布工作流从标签处的源码构建并附加到 Release。
+- README 增加社区商店 / BRAT / 手动安装、隐私与数据安全、兼容性、自动更新、支持与贡献等说明，并提供英文版。
+
+### 修复
+
+- 将 `src/main.ts` 和 `src/core/graph.ts` 中的原始 NUL 分隔符改为 `\u0000` 转义，避免文件被识别为二进制，影响 GitHub 审阅和静态扫描。
+
 ## [0.1.0] - 2026-11-27
 
 首个可用的本地版本：把 Obsidian 原生 Graph view 升级为分层、有向、可筛选的知识网络。

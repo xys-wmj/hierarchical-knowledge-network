@@ -1,13 +1,19 @@
 # Dependencies
 node_modules/
 
-# Build/editor and OS noise
-.DS_Store
-*.log
+# Build artifacts: published as GitHub Release assets, not committed
+main.js
+*.map
+
+# Obsidian runtime state
+data.json
 
 # Local Obsidian vault/UI state
 .obsidian/
 experiment/
 
-# Test/temporary screenshot or debug output
-*.png
+# Editor/OS noise
+.DS_Store
+*.log
+.vscode/
+.idea/
