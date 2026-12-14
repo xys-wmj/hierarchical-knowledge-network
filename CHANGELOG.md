@@ -2,6 +2,19 @@
 
 本文件记录用户可见的变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] - 2026-12-14
+
+处理 Obsidian 社区目录自动审查报告的全部错误与警告。
+
+### 修复
+
+- 移除设置页中以插件名命名的标题，改用通用分组标题；实现 `getSettingDefinitions()` 声明式设置，使设置项可在 Obsidian 1.13+ 的设置中搜索，并保留旧版本可用的 `display()` 回退。
+- 删除多余的类型断言与 `TFile` 类型转换，改用 TypeScript 的类型收窄。
+- 删除操作统一使用 `FileManager.trashFile()`，遵循 Obsidian 自身的“删除文件”偏好；移除插件内重复的“删除原笔记时使用回收站”选项，并同步更新文档。
+- 在 `package.json` 的 `dependencies` 中声明 `@codemirror/state` 与 `@codemirror/view`。
+- 重写相关样式选择器：移除全部 `!important` 与 `:has`，通过提高选择器特异性以及为文件浏览器树节点添加标记类来保持原有隐藏效果。
+- 版本号提升至 `1.0.2`；最低 Obsidian 版本仍为 `1.8.0`。
+
 ## [1.0.1] - 2026-12-14
 
 修复 Obsidian 社区目录自动审查发现的问题。

@@ -90,6 +90,9 @@ export class LinkDecorator {
     for (const el of document.querySelectorAll<HTMLElement>(".hkn-file-hidden")) {
       el.classList.remove("hkn-file-hidden");
     }
+    for (const el of document.querySelectorAll<HTMLElement>(".hkn-archive-hidden")) {
+      el.classList.remove("hkn-archive-hidden");
+    }
   }
 
   schedule(): void {
@@ -216,7 +219,8 @@ export class LinkDecorator {
    * as a note leaves layer 3 (dragging it up, changing metadata, etc.).
    */
   private decorateExplorer(): void {
-    const handled = new Set<HTMLElement>();
+    const handledRows = new Set<HTMLElement>();
+    const handledWrappers = new Set<HTMLElement>();
     const rows = document.querySelectorAll<HTMLElement>(
       ".nav-file-title[data-path], .nav-file[data-path] > .nav-file-title",
     );
@@ -227,12 +231,36 @@ export class LinkDecorator {
         "";
       if (!path) continue;
       const layer = this.plugin.getLayerForPath(path);
-      row.classList.toggle("hkn-file-hidden", layer === 3);
+      const hide = layer === 3;
+      row.classList.toggle("hkn-file-hidden", hide);
+      const wrapper = row.closest<HTMLElement>(".nav-file");
+      if (wrapper) {
+        wrapper.classList.toggle("hkn-file-hidden", hide);
+        handledWrappers.add(wrapper);
+      }
       row.setAttribute("data-hkn-explorer-managed", "1");
-      handled.add(row);
+      handledRows.add(row);
     }
     for (const stale of document.querySelectorAll<HTMLElement>(".hkn-file-hidden")) {
-      if (!handled.has(stale)) stale.classList.remove("hkn-file-hidden");
+      if (!handledRows.has(stale) && !handledWrappers.has(stale)) {
+        stale.classList.remove("hkn-file-hidden");
+      }
+    }
+
+    // CSS cannot select an ancestor without :has, so mark the tree-item
+    // wrappers of the hidden archive entries directly.
+    const handledArchive = new Set<HTMLElement>();
+    const archiveTitles = document.querySelectorAll<HTMLElement>(
+      '.nav-folder-title[data-path="subconscious"], .nav-folder-title[data-path^="subconscious/"], .nav-file-title[data-path^="subconscious/"]',
+    );
+    for (const title of archiveTitles) {
+      const wrapper = title.closest<HTMLElement>(".nav-folder, .nav-file");
+      if (!wrapper) continue;
+      wrapper.classList.add("hkn-archive-hidden");
+      handledArchive.add(wrapper);
+    }
+    for (const stale of document.querySelectorAll<HTMLElement>(".hkn-archive-hidden")) {
+      if (!handledArchive.has(stale)) stale.classList.remove("hkn-archive-hidden");
     }
   }
 

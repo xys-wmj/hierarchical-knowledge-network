@@ -13,6 +13,7 @@ import {
   debounce,
   normalizePath,
 } from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
 import {
   DEFAULT_NOTE_META,
   DEFAULT_SETTINGS,
@@ -417,10 +418,10 @@ export default class HKNPlugin extends Plugin {
       const cleaned: Record<string, NodePosition> = {};
       for (const [key, value] of Object.entries(settings.nodePositions)) {
         if (!value || typeof value !== "object") continue;
-        const x = Number((value as NodePosition).x);
-        const y = Number((value as NodePosition).y);
+        const x = Number(value.x);
+        const y = Number(value.y);
         if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-        if ((value as NodePosition).v === 2) {
+        if (value.v === 2) {
           // Absolute world X, normalized layer Y. No artificial bounds.
           cleaned[normalizePath(key)] = { x, y, v: 2 };
         } else {
@@ -457,7 +458,6 @@ export default class HKNPlugin extends Plugin {
     }
     settings.syncIntervalSeconds = Math.max(10, Number(settings.syncIntervalSeconds) || 30);
     settings.autoInjectMetadata = settings.autoInjectMetadata !== false;
-    settings.useTrashForDelete = settings.useTrashForDelete !== false;
     this.settings = settings;
   }
 
@@ -1046,7 +1046,7 @@ export default class HKNPlugin extends Plugin {
     if (isActiveCopy) {
       // Live mirrors are excluded from the graph; they state their layer only
       // through their original. Re-route the request there if it ever happens.
-      return this.changeLayerForNote(copySourcePath!, layer, options);
+      return this.changeLayerForNote(copySourcePath, layer, options);
     }
 
     this.suppressWrites(file.path);
@@ -1401,15 +1401,15 @@ export default class HKNPlugin extends Plugin {
           // Moving a mirror inside its own archive is just folder
           // reorganisation; keep the file and repoint the mapping.
           this.settings.generatedCopies[source] = newPath;
-          await this.setLayerMetadata(sourceFile as TFile, newStoreLayer);
+          await this.setLayerMetadata(sourceFile, newStoreLayer);
         } else {
-          await this.setLayerMetadata(sourceFile as TFile, desired);
+          await this.setLayerMetadata(sourceFile, desired);
           if (desired === 1) {
             // A mirror outside the archives has no role; the original stays.
             await this.trashManagedFile(file);
           } else {
             this.settings.generatedCopies[source] = newPath;
-            await this.archive.moveCopy(sourceFile as TFile, desired);
+            await this.archive.moveCopy(sourceFile, desired);
           }
         }
         new Notice("HKN：存档副本由插件管理，已按拖放位置规范化。");
@@ -1599,7 +1599,7 @@ export default class HKNPlugin extends Plugin {
               // keep the mirror and just repoint its mapping.
               this.settings.generatedCopies[source] = current;
             } else {
-              await this.setLayerMetadata(sourceFile as TFile, destinationLayer);
+              await this.setLayerMetadata(sourceFile, destinationLayer);
               await this.trashManagedFile(file);
             }
           } else if (newStoreLayer !== null) {
@@ -1686,13 +1686,12 @@ export default class HKNPlugin extends Plugin {
   private async trashManagedFile(file: TFile): Promise<void> {
     this.suppressMove(file.path);
     try {
-      await this.app.fileManager.trashFile(file);
-    } catch {
-      try {
-        await this.app.vault.delete(file);
-      } catch (error) {
-        console.warn("HKN: could not remove orphaned archive copy", file.path, error);
+      const removed = await this.app.fileManager.trashFile(file);
+      if (removed === false) {
+        console.warn("HKN: could not remove orphaned archive copy", file.path);
       }
+    } catch (error) {
+      console.warn("HKN: could not remove orphaned archive copy", file.path, error);
     }
   }
 
@@ -1882,12 +1881,207 @@ class HKNSettingsTab extends PluginSettingTab {
     super(app, plugin);
   }
 
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [
+      {
+        type: "group",
+        heading: "通用",
+        items: [
+          {
+            name: "自动注入隐藏元数据",
+            desc: "为所有 Markdown 笔记自动加入 <!-- hkn-meta … --> 注释；阅读模式下不可见。",
+            control: {
+              type: "toggle",
+              key: "autoInjectMetadata",
+              defaultValue: DEFAULT_SETTINGS.autoInjectMetadata,
+            },
+          },
+          {
+            name: "后台同步间隔",
+            desc: "开启 sync 的中层/下层笔记会按此间隔与 remember/subconscious 副本同步（秒）。",
+            control: {
+              type: "number",
+              key: "syncIntervalSeconds",
+              defaultValue: DEFAULT_SETTINGS.syncIntervalSeconds,
+              min: 10,
+              step: 1,
+              validate: (value) =>
+                Number.isFinite(value) && value >= 10
+                  ? undefined
+                  : "请输入不小于 10 的秒数。",
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "图谱外观",
+        items: [
+          {
+            name: "图谱光点大小",
+            desc: "同时作用于图谱中的笔记光点；可在图谱右侧的显示设置中随时调整。",
+            control: {
+              type: "slider",
+              key: "nodeScale",
+              defaultValue: DEFAULT_SETTINGS.nodeScale,
+              min: 0.7,
+              max: 3,
+              step: 0.05,
+            },
+          },
+          {
+            name: "图谱标签字号",
+            desc: "笔记名称标签的基础字号（像素）；默认值比原生图谱更大。",
+            control: {
+              type: "slider",
+              key: "labelFontSize",
+              defaultValue: DEFAULT_SETTINGS.labelFontSize,
+              min: 9,
+              max: 28,
+              step: 1,
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "维护",
+        items: [
+          {
+            name: "恢复光点位置",
+            desc: "清除所有手动拖动的位置，让图谱回到自动分层布局。",
+            render: (setting) => {
+              setting.addButton((button) =>
+                button.setButtonText("恢复默认布局").onClick(() => {
+                  this.resetLayout();
+                }),
+              );
+            },
+          },
+          {
+            name: "立即同步副本",
+            desc: "同步所有启用了 sync 的中层/下层笔记。",
+            render: (setting) => {
+              setting.addButton((button) =>
+                button.setButtonText("立即同步").onClick(() => {
+                  void this.syncCopies();
+                }),
+              );
+            },
+          },
+          {
+            name: "重新扫描",
+            desc: "重新读取链接、层级和网络。",
+            render: (setting) => {
+              setting.addButton((button) =>
+                button.setButtonText("重新扫描").onClick(() => {
+                  void this.rescanVault();
+                }),
+              );
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "元数据格式",
+        items: [
+          {
+            name: "隐藏注释示例",
+            desc: '<!-- hkn-meta {"layer":1,"delete":false,"block":true,"sync":false} -->',
+          },
+          {
+            name: "layer",
+            desc: "1 = 上层（白），2 = 中层（浅灰，remember），3 = 下层（深蓝黑，subconscious）。",
+          },
+          {
+            name: "delete",
+            desc: "复制完成后删除原笔记；删除行为遵循 Obsidian 的「删除文件」设置。",
+          },
+          {
+            name: "block",
+            desc: "其他笔记点击指向它的链接时跳转到副本；原笔记仍可单独打开和正常编辑。",
+          },
+          {
+            name: "sync",
+            desc: "按后台间隔把原笔记同步到副本。",
+          },
+          {
+            name: "层级副本说明",
+            desc: "上层笔记不会拥有副本；把笔记拖回上层时，插件会移除它生成的副本。",
+          },
+        ],
+      },
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    switch (key) {
+      case "autoInjectMetadata":
+        return this.plugin.settings.autoInjectMetadata;
+      case "syncIntervalSeconds":
+        return this.plugin.settings.syncIntervalSeconds;
+      case "nodeScale":
+        return this.plugin.settings.nodeScale;
+      case "labelFontSize":
+        return this.plugin.settings.labelFontSize;
+      default:
+        return undefined;
+    }
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    switch (key) {
+      case "autoInjectMetadata": {
+        const enabled = value === true;
+        this.plugin.settings.autoInjectMetadata = enabled;
+        await this.plugin.saveSettings();
+        if (enabled) {
+          const count = await this.plugin.injectAllMetadata(true);
+          new Notice(`HKN：已补充 ${count} 篇笔记的元数据。`);
+        }
+        break;
+      }
+      case "syncIntervalSeconds": {
+        this.plugin.settings.syncIntervalSeconds = Math.max(
+          10,
+          Math.round(Number(value) || 30),
+        );
+        await this.plugin.saveSettings();
+        break;
+      }
+      case "nodeScale":
+        this.plugin.updateGraphAppearance({ nodeScale: Number(value) });
+        await this.plugin.saveSettings();
+        break;
+      case "labelFontSize":
+        this.plugin.updateGraphAppearance({ labelFontSize: Number(value) });
+        await this.plugin.saveSettings();
+        break;
+    }
+  }
+
+  private resetLayout(): void {
+    this.plugin.resetNodePositions();
+    new Notice("HKN：已恢复图谱的自动布局。");
+  }
+
+  private async syncCopies(): Promise<void> {
+    await this.plugin.syncArchivesNow(true);
+  }
+
+  private async rescanVault(): Promise<void> {
+    await this.plugin.rescan();
+    const overlayCount = this.plugin.getOverlayCount();
+    new Notice(
+      `HKN：已扫描 ${this.plugin.model?.notes.size ?? 0} 篇笔记，${overlayCount} 个图谱视图。`,
+    );
+  }
+
+  /** Fallback for Obsidian versions before 1.13, where declarative settings are unavailable. */
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    new Setting(containerEl)
-      .setName("Hierarchical Knowledge Network")
-      .setHeading();
     containerEl.createEl("p", {
       text:
         "笔记的层级和存档行为保存在每篇笔记开头的隐藏 HTML 注释中。在源码模式中可以直接编辑；关闭笔记后生效。",
@@ -1895,16 +2089,15 @@ class HKNSettingsTab extends PluginSettingTab {
     });
 
     new Setting(containerEl)
+      .setName("通用")
+      .setHeading();
+
+    new Setting(containerEl)
       .setName("自动注入隐藏元数据")
       .setDesc("为所有 Markdown 笔记自动加入 <!-- hkn-meta … --> 注释；阅读模式下不可见。")
       .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.autoInjectMetadata).onChange(async (value) => {
-          this.plugin.settings.autoInjectMetadata = value;
-          await this.plugin.saveSettings();
-          if (value) {
-            const count = await this.plugin.injectAllMetadata(true);
-            new Notice(`HKN：已补充 ${count} 篇笔记的元数据。`);
-          }
+        toggle.setValue(this.plugin.settings.autoInjectMetadata).onChange((value) => {
+          void this.setControlValue("autoInjectMetadata", value);
         }),
       );
 
@@ -1914,22 +2107,14 @@ class HKNSettingsTab extends PluginSettingTab {
       .addText((text) =>
         text
           .setValue(String(this.plugin.settings.syncIntervalSeconds))
-          .onChange(async (value) => {
-            const n = Math.max(10, Number(value) || 30);
-            this.plugin.settings.syncIntervalSeconds = n;
-            await this.plugin.saveSettings();
+          .onChange((value) => {
+            void this.setControlValue("syncIntervalSeconds", Number(value));
           }),
       );
 
     new Setting(containerEl)
-      .setName("删除原笔记时使用回收站")
-      .setDesc("开启时使用 Obsidian 的回收站；关闭后进行永久删除。默认开启以降低误删风险。")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.useTrashForDelete).onChange(async (value) => {
-          this.plugin.settings.useTrashForDelete = value;
-          await this.plugin.saveSettings();
-        }),
-      );
+      .setName("图谱外观")
+      .setHeading();
 
     new Setting(containerEl)
       .setName("图谱光点大小")
@@ -1939,7 +2124,7 @@ class HKNSettingsTab extends PluginSettingTab {
           .setLimits(0.7, 3, 0.05)
           .setValue(this.plugin.settings.nodeScale)
           .onChange((value) => {
-            this.plugin.updateGraphAppearance({ nodeScale: value });
+            void this.setControlValue("nodeScale", value);
           }),
       );
 
@@ -1951,17 +2136,20 @@ class HKNSettingsTab extends PluginSettingTab {
           .setLimits(9, 28, 1)
           .setValue(this.plugin.settings.labelFontSize)
           .onChange((value) => {
-            this.plugin.updateGraphAppearance({ labelFontSize: value });
+            void this.setControlValue("labelFontSize", value);
           }),
       );
+
+    new Setting(containerEl)
+      .setName("维护")
+      .setHeading();
 
     new Setting(containerEl)
       .setName("恢复光点位置")
       .setDesc("清除所有手动拖动的位置，让图谱回到自动分层布局。")
       .addButton((button) =>
         button.setButtonText("恢复默认布局").onClick(() => {
-          this.plugin.resetNodePositions();
-          new Notice("HKN：已恢复图谱的自动布局。");
+          this.resetLayout();
         }),
       );
 
@@ -1969,8 +2157,8 @@ class HKNSettingsTab extends PluginSettingTab {
       .setName("立即同步副本")
       .setDesc("同步所有启用了 sync 的中层/下层笔记。")
       .addButton((button) =>
-        button.setButtonText("立即同步").onClick(async () => {
-          await this.plugin.syncArchivesNow(true);
+        button.setButtonText("立即同步").onClick(() => {
+          void this.syncCopies();
         }),
       );
 
@@ -1978,10 +2166,8 @@ class HKNSettingsTab extends PluginSettingTab {
       .setName("重新扫描")
       .setDesc("重新读取链接、层级和网络。")
       .addButton((button) =>
-        button.setButtonText("重新扫描").onClick(async () => {
-          await this.plugin.rescan();
-          const overlayCount = this.plugin.getOverlayCount();
-          new Notice(`HKN：已扫描 ${this.plugin.model?.notes.size ?? 0} 篇笔记，${overlayCount} 个图谱视图。`);
+        button.setButtonText("重新扫描").onClick(() => {
+          void this.rescanVault();
         }),
       );
 
@@ -1995,7 +2181,7 @@ class HKNSettingsTab extends PluginSettingTab {
     });
     const list = help.createEl("ul");
     list.createEl("li", { text: "layer：1 = 上层（白），2 = 中层（浅灰，remember），3 = 下层（深蓝黑，subconscious）。" });
-    list.createEl("li", { text: "delete：复制完成后删除原笔记。" });
+    list.createEl("li", { text: "delete：复制完成后删除原笔记；删除行为遵循 Obsidian 的「删除文件」设置。" });
     list.createEl("li", { text: "block：其他笔记点击指向它的链接时跳转到副本；原笔记仍可单独打开和正常编辑。" });
     list.createEl("li", { text: "sync：按后台间隔把原笔记同步到副本。" });
     help.createEl("p", {

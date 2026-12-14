@@ -262,13 +262,12 @@ export class ArchiveManager {
     if (copy instanceof TFile) {
       this.suppressMove(copy.path);
       try {
-        await this.app.fileManager.trashFile(copy);
-      } catch {
-        try {
-          await this.app.vault.delete(copy);
-        } catch (error) {
-          console.warn("HKN: could not remove archive copy", copy.path, error);
+        const removed = await this.app.fileManager.trashFile(copy);
+        if (removed === false) {
+          console.warn("HKN: could not remove archive copy", copy.path);
         }
+      } catch (error) {
+        console.warn("HKN: could not remove archive copy", copy.path, error);
       }
     }
   }
@@ -303,11 +302,8 @@ export class ArchiveManager {
 
   async deleteOriginal(source: TFile): Promise<boolean> {
     try {
-      if (this.settings.useTrashForDelete) {
-        await this.app.fileManager.trashFile(source);
-      } else {
-        this.suppressMove(source.path);
-        await this.app.vault.delete(source);
+      if ((await this.app.fileManager.trashFile(source)) === false) {
+        throw new Error("file manager could not remove the file");
       }
       return true;
     } catch (error) {

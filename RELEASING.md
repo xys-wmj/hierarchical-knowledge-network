@@ -104,23 +104,23 @@ Requirements checked by the directory:
 - [x] Command IDs do not include the plugin ID (Obsidian prefixes them automatically).
 - [x] No sample code, telemetry, network requests, or self-update code.
 
-## Publishing an update (for example 1.0.1)
+## Publishing an update (for example 1.0.2)
 
 1. Add the changes to `CHANGELOG.md`.
 2. Bump the version (`patch`, `minor`, or `major`). The `version` lifecycle script updates `manifest.json` and `versions.json` automatically:
    ```bash
    npm version patch --no-git-tag-version
    ```
-   `--no-git-tag-version` is important: it prevents npm from creating a `v1.0.1` tag, which the directory rejects.
+   `--no-git-tag-version` is important: it prevents npm from creating a `v1.0.2` tag, which the directory rejects.
 3. Commit, tag without a prefix, and push:
    ```bash
    git add package.json package-lock.json manifest.json versions.json CHANGELOG.md
-   git commit -m "chore(release): 1.0.1"
-   git tag -a 1.0.1 -m "1.0.1"
+   git commit -m "chore(release): 1.0.2"
+   git tag -a 1.0.2 -m "1.0.2"
    git push origin main
-   git push origin 1.0.1
+   git push origin 1.0.2
    ```
-4. The Release workflow creates a draft release for `1.0.1`. Review it, then select **Publish release**.
+4. The Release workflow creates a draft release for `1.0.2`. Review it, then select **Publish release**.
 5. The directory periodically checks for new releases. To trigger a check immediately, open the entry page and select **... → Check for new releases**. No new submission is needed.
 6. If the automated review reports errors after a release, fix the repository and publish an incremented version.
 

@@ -88,7 +88,6 @@ export interface HKNSettings {
   layerFilter: LayerFilter;
   autoInjectMetadata: boolean;
   syncIntervalSeconds: number;
-  useTrashForDelete: boolean;
   shelfOpen: boolean;
   /** Multiplier for graph node radius. */
   nodeScale: number;
@@ -171,7 +170,6 @@ export const DEFAULT_SETTINGS: HKNSettings = {
   layerFilter: "all",
   autoInjectMetadata: true,
   syncIntervalSeconds: 30,
-  useTrashForDelete: true,
   shelfOpen: false,
   nodeScale: 1.7,
   labelFontSize: 14,

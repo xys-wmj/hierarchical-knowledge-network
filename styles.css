@@ -4,15 +4,17 @@
    "graph" view. All other native graph children are hidden.
    ========================================================================== */
 
-.hkn-enhanced {
-  position: relative !important;
-  overflow: hidden !important;
-  padding: 0 !important;
+.workspace-leaf-content[data-type] .hkn-enhanced,
+.workspace-leaf-content[data-type] .view-content.hkn-enhanced {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
   background: #ffffff;
 }
 
-.hkn-enhanced > :not(.hkn-root) {
-  display: none !important;
+.workspace-leaf-content[data-type] .hkn-enhanced > :not(.hkn-root),
+.workspace-leaf-content[data-type] .view-content.hkn-enhanced > :not(.hkn-root) {
+  display: none;
 }
 
 .hkn-root {
@@ -28,7 +30,7 @@
 }
 
 .hkn-root .hkn-is-hidden {
-  display: none !important;
+  display: none;
 }
 
 .hkn-canvas {
@@ -629,38 +631,40 @@
 /* The hidden per-note options are meant to be invisible while reading and
    while using Live Preview. Switching the editor to raw source mode reveals
    the marker line so it can be edited. */
-.markdown-source-view.is-live-preview .cm-line.hkn-meta-line-hidden {
-  display: none !important;
+.markdown-source-view.is-live-preview .cm-content .cm-line.hkn-meta-line-hidden {
+  display: none;
 }
 
 /* A link aiming at a bottom-layer note reads as ordinary text. It is still
    clickable, but loses the link color and underline in both reading mode and
    Live Preview. */
-a.internal-link.hkn-link-to-bottom,
-a.internal-link.hkn-link-to-bottom:hover,
-a.internal-link.hkn-link-to-bottom:focus,
-a.internal-link.hkn-link-to-bottom:active,
-.cm-hmd-internal-link.hkn-link-to-bottom,
-.cm-hmd-internal-link.hkn-link-to-bottom .cm-underline,
-.cm-hmd-internal-link.hkn-link-to-bottom:hover,
-.cm-hmd-internal-link.hkn-link-to-bottom:hover .cm-underline {
-  color: inherit !important;
-  text-decoration: none !important;
-  background: none !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
+body .markdown-rendered a.internal-link.hkn-link-to-bottom,
+body .markdown-rendered a.internal-link.hkn-link-to-bottom:hover,
+body .markdown-rendered a.internal-link.hkn-link-to-bottom:focus,
+body .markdown-rendered a.internal-link.hkn-link-to-bottom:active,
+body .markdown-source-view.is-live-preview .cm-hmd-internal-link.hkn-link-to-bottom,
+body .markdown-source-view.is-live-preview .cm-hmd-internal-link.hkn-link-to-bottom .cm-underline,
+body .markdown-source-view.is-live-preview .cm-hmd-internal-link.hkn-link-to-bottom:hover,
+body .markdown-source-view.is-live-preview .cm-hmd-internal-link.hkn-link-to-bottom:hover .cm-underline {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border-bottom: none;
+  box-shadow: none;
   opacity: 1;
 }
 
-.cm-hmd-internal-link.hkn-link-to-bottom * {
-  color: inherit !important;
-  text-decoration: none !important;
+body .markdown-source-view.is-live-preview .cm-hmd-internal-link.hkn-link-to-bottom * {
+  color: inherit;
+  text-decoration: none;
 }
 
 /* Linked mentions originating in subconscious are removed from the backlink
    panel of upper/middle notes. */
-.hkn-backlink-hidden {
-  display: none !important;
+.hkn-backlink-hidden,
+body .backlink-pane .hkn-backlink-hidden,
+body .embedded-backlinks .hkn-backlink-hidden {
+  display: none;
 }
 
 /* The subconscious archive is a normal folder so Obsidian still indexes and
@@ -669,18 +673,18 @@ a.internal-link.hkn-link-to-bottom:active,
 .nav-folder-title[data-path="subconscious"],
 .nav-folder-title[data-path^="subconscious/"],
 .nav-file-title[data-path^="subconscious/"],
-.nav-folder:has(> .nav-folder-title[data-path="subconscious"]),
-.nav-folder:has(> .nav-folder-title[data-path^="subconscious/"]),
-.nav-file:has(> .nav-file-title[data-path^="subconscious/"]) {
-  display: none !important;
+.hkn-archive-hidden,
+.nav-folder.hkn-archive-hidden,
+.nav-file.hkn-archive-hidden {
+  display: none;
 }
 
 /* Bottom-layer originals keep their original path when "block" is enabled;
-   the decorator marks their explorer rows from the model. Hide the enclosing
-   tree-item as well so the explorer closes the gap. */
+   the decorator marks their explorer rows and tree-item wrappers from the
+   model so the explorer closes the gap as well. */
 .nav-file-title.hkn-file-hidden,
-.nav-file:has(.nav-file-title.hkn-file-hidden) {
-  display: none !important;
+.nav-file.hkn-file-hidden {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------

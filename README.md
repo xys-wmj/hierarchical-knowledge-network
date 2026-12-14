@@ -222,7 +222,7 @@ The plugin automatically inserts a line of HTML comment into Markdown notes. It 
 | Field | Meaning |
 | --- | --- |
 | `layer` | `1` upper layer (white), `2` middle layer (light gray, remember), `3` lower layer (dark blue-black, subconscious) |
-| `delete` | Delete the original note after copying is complete (uses the Obsidian trash by default; can be disabled in settings) |
+| `delete` | Delete the original note after copying is complete (follows Obsidian's file deletion preference) |
 | `block` | Links in other notes jump to the copy; the original note can still be opened and edited separately |
 | `sync` | One-way sync of changes from the original note to the copy at the interval configured in settings |
 
@@ -240,10 +240,11 @@ Options in settings:
 
 - **Automatically inject hidden metadata**: enabled by default. When disabled, new or existing notes are not automatically given metadata (the manual command still works).
 - **Background sync interval**: default 30 seconds.
-- **Use trash when deleting the original note**: enabled by default.
 - **Graph node size / graph label font size**: linked with the in-canvas display settings.
 - **Restore default layout**: clears all manually dragged positions.
 - **Sync copies now**, **Rescan**.
+
+When deleting an original note or removing an archive copy, the plugin always uses Obsidian's `FileManager.trashFile()`, so it follows the deletion behavior selected in Obsidian under **Files and links** (move to trash or delete permanently).
 
 The command palette provides:
 
@@ -299,14 +300,14 @@ src/
 - `subconscious/` is only hidden in the file explorer; search, other plugins, and third-party sync tools can still see these files. If you use cloud sync, exclude this directory as needed.
 - Undo/redo history for links created in the graph is kept only in the current plugin session and is cleared after reloading Obsidian or the plugin; if the source note has been modified since the link was created, undo/redo refuses to run and shows a notice to avoid overwriting new content.
 - Auto-injection writes a hidden metadata line once to each Markdown note in the vault; back up the vault before enabling it for the first time.
-- Deleting the original note is irreversible (unless the trash is used or a backup exists); the default behavior only copies and blocks—nothing is deleted.
+- Deleting the original note is irreversible (unless Obsidian is configured to move deleted files to the trash, or a backup exists); the default behavior only copies and blocks—nothing is deleted.
 
 ---
 
 ## Privacy and Data Safety
 
 - **Fully local**: the plugin has no server, makes no network requests, and collects no telemetry or usage data.
-- **Modifies vault files**: the plugin writes a single hidden `hkn-meta` HTML comment line into managed Markdown notes; creates `remember/` and `subconscious/` copies when a note moves to layer 2/3; and deletes original files only when "delete the original note" is explicitly checked (off by default, and uses the trash by default).
+- **Modifies vault files**: the plugin writes a single hidden `hkn-meta` HTML comment line into managed Markdown notes; creates `remember/` and `subconscious/` copies when a note moves to layer 2/3; and deletes original files only when "delete the original note" is explicitly checked (off by default, and follows Obsidian's file deletion preference).
 - **Backup advice**: before enabling the plugin for the first time or adjusting layers in bulk, back up your vault or use version control such as Git.
 - **Security reports**: do not report vulnerabilities publicly; report them privately following the process in [SECURITY.md](SECURITY.md).
 

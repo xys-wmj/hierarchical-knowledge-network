@@ -1,7 +1,7 @@
 {
   "id": "hierarchical-knowledge-network",
   "name": "Hierarchical Knowledge Network",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.8.0",
   "description": "Turn the graph into a directed, three-layer knowledge network with archive copies and component management.",
   "author": "xys",
