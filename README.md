@@ -73,7 +73,7 @@ npm run build
 
 After the build completes, `main.js` is generated in the repository root. During development, run `npm run dev` to watch for source changes.
 
-`minAppVersion` in `manifest.json` is `1.5.0`; the plugin is currently designed for desktop only (`isDesktopOnly: true`).
+`minAppVersion` in `manifest.json` is `1.8.0`; the plugin is currently designed for desktop only (`isDesktopOnly: true`).
 
 ---
 
@@ -312,7 +312,7 @@ src/
 
 ## Compatibility
 
-- Desktop only (`isDesktopOnly: true`), with a minimum Obsidian version of `1.5.0`.
+- Desktop only (`isDesktopOnly: true`), with a minimum Obsidian version of `1.8.0`.
 - Development and testing are based on Obsidian `1.8.x`. The plugin touches some of Obsidian's internal APIs; if problems appear after a major Obsidian upgrade, update to the latest plugin version first and then file an issue.
 - Combinations with third-party file explorers, themes, and sync tools have not been tested individually; see [Known Limitations](#known-limitations) for details.
 

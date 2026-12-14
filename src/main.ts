@@ -44,8 +44,6 @@ import { GraphOverlay } from "./view/GraphOverlay";
 import { LinkDecorator } from "./patches/LinkDecorator";
 import { metaLineHideExtension } from "./patches/metaLine";
 
-const PLUGIN_ID = "hierarchical-knowledge-network";
-
 interface MetaCacheEntry {
   mtime: number;
   size: number;
@@ -646,7 +644,7 @@ export default class HKNPlugin extends Plugin {
       const mappedSource = copyToSource.get(normalized);
       if (mappedSource && notes.has(mappedSource)) return mappedSource;
       const lowerCase = normalized.toLowerCase();
-      for (const [path, note] of notes) {
+      for (const path of notes.keys()) {
         if (path.toLowerCase() === lowerCase) return path;
       }
       return null;
@@ -1052,11 +1050,8 @@ export default class HKNPlugin extends Plugin {
     }
 
     this.suppressWrites(file.path);
-    let newMeta: NoteMeta = { ...DEFAULT_NOTE_META, layer };
     await this.app.vault.process(file, (old) => {
-      const result = updateMetaLine(old, { layer });
-      newMeta = result.meta;
-      return result.content;
+      return updateMetaLine(old, { layer }).content;
     });
     this.metaCache.delete(file.path);
 
@@ -1890,7 +1885,9 @@ class HKNSettingsTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Hierarchical Knowledge Network" });
+    new Setting(containerEl)
+      .setName("Hierarchical Knowledge Network")
+      .setHeading();
     containerEl.createEl("p", {
       text:
         "笔记的层级和存档行为保存在每篇笔记开头的隐藏 HTML 注释中。在源码模式中可以直接编辑；关闭笔记后生效。",
@@ -1941,7 +1938,6 @@ class HKNSettingsTab extends PluginSettingTab {
         slider
           .setLimits(0.7, 3, 0.05)
           .setValue(this.plugin.settings.nodeScale)
-          .setDynamicTooltip()
           .onChange((value) => {
             this.plugin.updateGraphAppearance({ nodeScale: value });
           }),
@@ -1954,7 +1950,6 @@ class HKNSettingsTab extends PluginSettingTab {
         slider
           .setLimits(9, 28, 1)
           .setValue(this.plugin.settings.labelFontSize)
-          .setDynamicTooltip()
           .onChange((value) => {
             this.plugin.updateGraphAppearance({ labelFontSize: value });
           }),
@@ -1991,7 +1986,9 @@ class HKNSettingsTab extends PluginSettingTab {
       );
 
     const help = containerEl.createDiv("hkn-settings-help");
-    help.createEl("h3", { text: "元数据格式" });
+    new Setting(help)
+      .setName("元数据格式")
+      .setHeading();
     const code = help.createEl("pre");
     code.createEl("code", {
       text: '<!-- hkn-meta {"layer":1,"delete":false,"block":true,"sync":false} -->',

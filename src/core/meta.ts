@@ -11,7 +11,7 @@ export const META_MARKER_PREFIX = "<!-- hkn-meta ";
 export const META_MARKER_SUFFIX = " -->";
 
 const META_RE = /^[ \t]*<!--\s*hkn-meta\b([\s\S]*?)-->[ \t]*\r?\n?/m;
-const FRONTMATTER_RE = /^(?:﻿)?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
+const FRONTMATTER_RE = /^(?:\uFEFF)?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
 
 export interface MetaMarkerInfo {
   start: number;

@@ -1,6 +1,6 @@
 import esbuild from 'esbuild';
+import { builtinModules } from 'node:module';
 import process from 'process';
-import builtins from 'builtin-modules';
 
 const production = process.argv.includes('production') || process.env.NODE_ENV === 'production';
 
@@ -12,7 +12,7 @@ const context = await esbuild.context({
     'obsidian', 'electron', '@codemirror/autocomplete', '@codemirror/collab',
     '@codemirror/commands', '@codemirror/language', '@codemirror/lint',
     '@codemirror/search', '@codemirror/state', '@codemirror/view',
-    ...builtins
+    ...builtinModules
   ],
   format: 'cjs',
   target: 'es2018',

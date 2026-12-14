@@ -73,7 +73,7 @@ npm run build
 
 构建完成后，仓库根目录会生成 `main.js`。开发时可运行 `npm run dev` 监听源码变化。
 
-`manifest.json` 中 `minAppVersion` 为 `1.5.0`，当前按桌面端设计（`isDesktopOnly: true`）。
+`manifest.json` 中 `minAppVersion` 为 `1.8.0`，当前按桌面端设计（`isDesktopOnly: true`）。
 
 ---
 
@@ -312,7 +312,7 @@ src/
 
 ## 兼容性
 
-- 仅支持桌面端（`isDesktopOnly: true`），最低 Obsidian 版本 `1.5.0`。
+- 仅支持桌面端（`isDesktopOnly: true`），最低 Obsidian 版本 `1.8.0`。
 - 开发与测试基于 Obsidian `1.8.x`。插件会触达部分 Obsidian 内部 API；Obsidian 大版本升级后若出现异常，请先更新到最新插件版本并提交 issue。
 - 与第三方文件浏览器、主题、同步工具的组合未做逐一测试，详见[已知限制](#已知限制)。
 

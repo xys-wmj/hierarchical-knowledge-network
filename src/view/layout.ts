@@ -5,7 +5,6 @@ import {
   Layer,
   LayoutResult,
   NodePosition,
-  NoteInfo,
   PlacedLink,
   PlacedNode,
   Rect,

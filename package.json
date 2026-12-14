@@ -1,6 +1,6 @@
 {
   "name": "hierarchical-knowledge-network",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn the Obsidian graph into a directed, three-layer knowledge network.",
   "main": "main.js",
   "scripts": {
@@ -33,7 +33,6 @@
   },
   "devDependencies": {
     "@types/node": "^18.19.0",
-    "builtin-modules": "^3.3.0",
     "esbuild": "^0.28.2",
     "obsidian": "^1.16.0",
     "typescript": "5.6.3"

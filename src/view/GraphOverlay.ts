@@ -17,7 +17,6 @@ import {
   LAYER_NAMES,
   Layer,
   LayerFilter,
-  PlacedLink,
   PlacedNode,
 } from "../core/types";
 import { accentForGroup } from "../core/graph";
@@ -226,7 +225,7 @@ export class GraphOverlay {
     this.controller.abort();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
-    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    if (this.rafId !== null) window.cancelAnimationFrame(this.rafId);
     this.rafId = null;
     if (this.searchTimer !== null) window.clearTimeout(this.searchTimer);
     this.searchTimer = null;
@@ -1073,7 +1072,7 @@ export class GraphOverlay {
     if (this.destroyed) return;
     this.renderDirty = true;
     if (this.rafId !== null) return;
-    this.rafId = requestAnimationFrame(() => {
+    this.rafId = window.requestAnimationFrame(() => {
       this.rafId = null;
       if (this.destroyed) return;
       if (this.renderDirty) this.draw();
@@ -1861,10 +1860,10 @@ export class GraphOverlay {
       if (this.destroyed) return;
       this.requestRender();
       if (this.dragMode === "marquee-pending") {
-        this.marqueeRaf = requestAnimationFrame(frame);
+        this.marqueeRaf = window.requestAnimationFrame(frame);
       }
     };
-    this.marqueeRaf = requestAnimationFrame(frame);
+    this.marqueeRaf = window.requestAnimationFrame(frame);
   }
 
   private activateMarquee(): void {
@@ -1887,7 +1886,7 @@ export class GraphOverlay {
       this.marqueeTimer = null;
     }
     if (this.marqueeRaf !== null) {
-      cancelAnimationFrame(this.marqueeRaf);
+      window.cancelAnimationFrame(this.marqueeRaf);
       this.marqueeRaf = null;
     }
     this.marqueePreview.clear();
@@ -2234,15 +2233,15 @@ export class GraphOverlay {
       if (!this.hold || this.destroyed) return;
       this.requestRender();
       if (this.hold.triggered || this.hold.cancelled || this.dragMode !== "hold") return;
-      this.holdRaf = requestAnimationFrame(frame);
+      this.holdRaf = window.requestAnimationFrame(frame);
     };
-    this.holdRaf = requestAnimationFrame(frame);
+    this.holdRaf = window.requestAnimationFrame(frame);
   }
 
   private clearHold(): void {
     if (this.holdTimer !== null) window.clearTimeout(this.holdTimer);
     this.holdTimer = null;
-    if (this.holdRaf !== null) cancelAnimationFrame(this.holdRaf);
+    if (this.holdRaf !== null) window.cancelAnimationFrame(this.holdRaf);
     this.holdRaf = null;
     if (this.hold) {
       this.hold = null;

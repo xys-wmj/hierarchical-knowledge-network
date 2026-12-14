@@ -1,6 +1,6 @@
 import { App, MarkdownView, TFile, WorkspaceLeaf } from "obsidian";
 import type HKNPlugin from "../main";
-import { Layer, NoteInfo } from "../core/types";
+import { NoteInfo } from "../core/types";
 
 interface BacklinkRowInternals {
   file?: TFile;
